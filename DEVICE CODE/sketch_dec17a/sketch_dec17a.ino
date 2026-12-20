@@ -2,29 +2,33 @@
 #include <DHT_U.h>
 #include <Adafruit_Sensor.h>
 
-#include <WiFi.h>
 
+
+#include <ESP8266WiFi.h>
+
+
+#define dhtP 2
 
 #define dhtP 2
 #define dhtT DHT11
 DHT dht(dhtP,dhtT);
 
-const char*ssid = "";
-const char*pass = "";
+const char*ssid = "LBLINK_C344";
+const char*pass = "1234567890";
 
-const char*serverIP="";
-const char*serverport="";
+const char*serverIP="192.168.100.100";
+const uint16_t serverport = 6000;
 
-WifiClient client;
+WiFiClient client;
 
 void setup() {
  Serial.begin(9600);
  dht.begin();
  
  WiFi.mode(WIFI_STA);
- Wifi.begin(ssid,pass);
+ WiFi.begin(ssid,pass);
 
- while (WiFi.status()! = WL_CONNECTED){
+ while (WiFi.status()!= WL_CONNECTED){
   delay(500);
   Serial.print(".");
  }
@@ -34,8 +38,8 @@ void setup() {
 
 
 void loop() {
-    float humidity = dht.readHumidity();
-    float tempC = dht.readTemperature();
+    float humidity = 11;
+    float tempC = 13;
 
    if(!client.connected()){
     if (!client.connect(serverIP,serverport)){
@@ -46,17 +50,16 @@ void loop() {
    }
 
    String payload = "{\"humidity\":" + String(humidity, 1) + ",\"tempC\":" + String(tempC, 1) + "}";
-   client.print(payload);
+   client.println(payload);
 
    unsigned long starwait = millis();
-   while(client.connected() && !client.available()()() && (millis()-starwait<2000)){
+   while(client.connected() && !client.available() && (millis()-starwait<2000)){
     delay(10);
    }
      
    if(client.available()){
-    String response = client.readStringUnit('/n');
-    Serila.println(response);
-   }delay(1000);
-}
-   }
+    String response = client.readStringUntil('\n');
+    Serial.println(response);
+     }
+       delay(1000);
 }
