@@ -11,10 +11,10 @@ const float m = 15.38;
 const float c = 1.2;
 DHT dht(dhtP,dhtT);
 
-const char*ssid = "LBLINK_C344";
+const char*ssid = "";
 const char*pass = "1234567890";
 
-const char*serverIP="192.168.100.100";
+const char*serverIP="";
 const uint16_t serverport = 6000;
 
 WiFiClient client;
@@ -41,7 +41,7 @@ void loop() {
     float tempC = 13;
  
     num = analogRead(A0);
-    aneo = (num*m)+c;
+    float aneo = (num*m)+c;
 
    if(!client.connected()){
     if (!client.connect(serverIP,serverport)){
@@ -51,7 +51,7 @@ void loop() {
     }
    }
 
-   String payload = "{\"humidity\":" + String(humidity, 1) + ",\"tempC\":" + String(tempC, 1) + ",\"tempC\":" + String(aneo)+"}";
+   String payload = "{\"humidity\":" + String(humidity, 1) + ",\"tempC\":" + String(tempC, 1) + ",\"anemod\":" + String(aneo)+"}";
    client.println(payload);
 
    unsigned long starwait = millis();
